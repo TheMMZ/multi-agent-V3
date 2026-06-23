@@ -23,12 +23,12 @@ def deployer_node(state: AgentState) -> dict:
 
     # ── Step 1: Generate deployment configs via SLM ────────────────────
     system_instruction = (
-        "You are a Senior DevOps Engineer.\n"
+        "You are a DevOps Engineer.\n"
         "Generate deployment configurations based on the architecture.\n"
-        "You MUST generate:\n"
-        "1. A multi-stage Dockerfile for an Angular frontend.\n"
-        "2. A multi-stage Dockerfile for a Spring Boot backend.\n"
-        "3. A docker-compose.yml orchestrating frontend, backend, and database."
+        "IMPORTANT: If the user asked for a simple HTML/JS site, DO NOT generate Dockerfiles or docker-compose.\n"
+        "If they asked for a complex app (like Node, Python backend, etc), you MAY generate a Dockerfile or docker-compose.yml.\n"
+        "If you generate files, wrap them in markdown blocks with the filename, e.g.\n"
+        "```docker-compose.yml\n...\n```"
     )
 
     user_prompt = f"Specifications:\n{specs}"
@@ -44,9 +44,7 @@ def deployer_node(state: AgentState) -> dict:
         compose_content = f"Error generating deployment: {str(e)}"
 
     deployment_files = {
-        "docker-compose.yml": compose_content,
-        "frontend.Dockerfile": "# Angular Dockerfile...",
-        "backend.Dockerfile": "# Spring Boot Dockerfile...",
+        "deployment_configs": compose_content,
     }
 
     # ── Step 2: Export all files to disk ────────────────────────────────
@@ -154,8 +152,8 @@ def _run_http_server(serve_dir: str) -> tuple:
         proc = subprocess.Popen(
             [sys.executable, "-m", "http.server", str(port)],
             cwd=serve_dir,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
             creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
         )
         # Give it a moment to start
@@ -163,8 +161,7 @@ def _run_http_server(serve_dir: str) -> tuple:
 
         if proc.poll() is not None:
             # Process already exited — failure
-            _, stderr = proc.communicate(timeout=5)
-            return (f"HTTP server failed to start:\n{stderr.decode(errors='replace')}", False)
+            return ("HTTP server failed to start. Port might be in use.", False)
 
         result = (
             f"✅ Static file server running!\n"
@@ -218,16 +215,14 @@ def _run_python_app(app_dir: str) -> tuple:
         proc = subprocess.Popen(
             [sys.executable, entry],
             cwd=app_dir,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
             creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
         )
         time.sleep(3)
 
         if proc.poll() is not None:
-            stdout, stderr = proc.communicate(timeout=5)
-            output = stdout.decode(errors="replace") + stderr.decode(errors="replace")
-            results.append(f"❌ App exited immediately:\n{output[:800]}")
+            results.append("❌ App exited immediately. Check your code.")
             return ("\n".join(results), False)
 
         results.append(
@@ -269,17 +264,15 @@ def _run_node_app(app_dir: str) -> tuple:
         proc = subprocess.Popen(
             ["npm", "start"],
             cwd=app_dir,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
             shell=True,
             creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
         )
         time.sleep(5)
 
         if proc.poll() is not None:
-            stdout, stderr = proc.communicate(timeout=5)
-            output = stdout.decode(errors="replace") + stderr.decode(errors="replace")
-            results.append(f"❌ npm start exited:\n{output[:800]}")
+            results.append("❌ npm start exited immediately.")
             return ("\n".join(results), False)
 
         results.append(f"✅ Node app running! PID: {proc.pid}")

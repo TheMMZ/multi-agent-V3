@@ -16,14 +16,17 @@ def developer_node(state: AgentState) -> dict:
     mermaid = state["mermaid_diagrams"]
     
     system_instruction = (
-        "You are a Senior Full-Stack Developer.\n"
-        "Based on the provided specifications, generate the skeleton code.\n"
-        "Tech Stack: Angular for Frontend, Spring Boot (Java) for Backend REST APIs.\n"
-        "CRITICAL DATA RULE: You MUST implement database entities and DTOs where "
-        "date fields are represented strictly as Strings, not date objects."
+        "You are an Expert Software Developer.\n"
+        "Based on the architecture specifications, generate the full application code.\n"
+        "IMPORTANT: You MUST write the code for the requested tech stack (e.g. if the user asked for "
+        "HTML/JS, do NOT write Java or Angular).\n"
+        "CRITICAL FORMATTING: You must wrap EVERY file's code in a markdown block with the filename as the label. "
+        "Example:\n"
+        "```index.html\n<html>...</html>\n```\n"
+        "```script.js\nconsole.log('hello');\n```"
     )
     
-    user_prompt = f"Specifications:\n{specs}\n\nArchitecture:\n{mermaid}\n\nGenerate the code skeleton."
+    user_prompt = f"Specifications:\n{specs}\n\nArchitecture:\n{mermaid}\n\nGenerate the complete source code files using markdown blocks."
     
     try:
         messages = [
@@ -31,15 +34,12 @@ def developer_node(state: AgentState) -> dict:
             HumanMessage(content=user_prompt)
         ]
         response = slm.invoke(messages)
-        # In a real implementation, parse the output into files
-        backend_content = response.content
-        frontend_content = "Angular frontend generation simulated."
+        generated_code = response.content
     except Exception as e:
-        backend_content = f"Error: {str(e)}"
-        frontend_content = ""
+        generated_code = f"Error: {str(e)}"
 
     return {
-        "frontend_code": {"main.ts": frontend_content},
-        "backend_code": {"Application.java": backend_content},
+        "frontend_code": {"generated_code": generated_code},
+        "backend_code": {},  # file_exporter will parse all blocks from frontend_code into the directory
         "current_agent": "developer",
     }

@@ -170,9 +170,22 @@
       </div>
     `;
 
-    // Set text safely (handles code blocks)
+    // Set text safely while converting URLs to clickable links
     const textEl = wrap.querySelector(".msg__text");
-    textEl.textContent = text;
+    
+    // Basic HTML escaping
+    const escapedText = text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+      
+    // Convert URLs to anchor tags
+    const linkedText = escapedText.replace(
+      /(https?:\/\/[^\s\n]+)/g, 
+      '<a href="$1" target="_blank" style="color: #6c8cff; text-decoration: underline;">$1</a>'
+    );
+    
+    textEl.innerHTML = linkedText;
 
     // If the text contains a mermaid block, try to render it
     if (text.includes("```mermaid")) {
