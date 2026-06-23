@@ -1,0 +1,7 @@
+langchain
+langchain-community
+langchain-ollama
+langgraph
+python-dotenv
+flask
+flask-socketio

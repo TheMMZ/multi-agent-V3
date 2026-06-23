@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Multi-Agent Software Development Pipeline — AI-powered code generation with human-in-the-loop review." />
+  <title>Multi-Agent Pipeline</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+
+<div id="app">
+  <!-- ── Header ──────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header__brand">
+      <div class="header__icon">⚡</div>
+      <div>
+        <div class="header__title">Multi-Agent Pipeline</div>
+        <div class="header__subtitle">Conceive · Develop · Test · Deploy</div>
+      </div>
+    </div>
+    <div class="header__status">
+      <span class="status-dot status-dot--idle" id="statusDot"></span>
+      <span id="statusText">Idle</span>
+    </div>
+  </header>
+
+  <!-- ── Pipeline Stepper ────────────────────────────────────────── -->
+  <nav class="stepper" id="stepper">
+    <div class="stepper__step" data-step="conceiver">
+      <div class="stepper__circle">C</div>
+      <div class="stepper__label">Conceiver</div>
+    </div>
+    <div class="stepper__line" data-line="0"></div>
+    <div class="stepper__step" data-step="developer">
+      <div class="stepper__circle">D</div>
+      <div class="stepper__label">Developer</div>
+    </div>
+    <div class="stepper__line" data-line="1"></div>
+    <div class="stepper__step" data-step="tester">
+      <div class="stepper__circle">T</div>
+      <div class="stepper__label">Tester</div>
+    </div>
+    <div class="stepper__line" data-line="2"></div>
+    <div class="stepper__step" data-step="deployer">
+      <div class="stepper__circle">D</div>
+      <div class="stepper__label">Deployer</div>
+    </div>
+  </nav>
+
+  <!-- ── Chat Messages ───────────────────────────────────────────── -->
+  <main class="chat" id="chat">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-state__icon">🤖</div>
+      <div class="empty-state__title">Ready to build something</div>
+      <div class="empty-state__desc">
+        Describe your application idea below and the multi-agent pipeline will conceive, develop, test, and deploy it for you.
+      </div>
+    </div>
+  </main>
+
+  <!-- ── Input Area ──────────────────────────────────────────────── -->
+  <footer class="input-area">
+    <div class="input-area__row">
+      <div class="input-area__select-wrapper">
+        <select class="input-area__select" id="modeSelect" title="Access Mode">
+          <option value="full_access">🔓 Full Access</option>
+          <option value="limited">🔒 Limited</option>
+          <option value="no_human" selected>⚡ No Human Interact</option>
+        </select>
+      </div>
+      <div class="input-area__field">
+        <input
+          type="text"
+          class="input-area__input"
+          id="promptInput"
+          placeholder="Describe your application…"
+          autocomplete="off"
+        />
+      </div>
+      <button class="input-area__send" id="sendBtn" title="Send">➤</button>
+    </div>
+    <div class="input-area__actions" id="projectActions" style="display: none; justify-content: center; margin-top: 12px;">
+      <button class="btn btn--secondary" id="openProjectBtn">📂 Open Project Folder</button>
+    </div>
+    <div class="input-area__hint">
+      <strong>Full Access</strong> = human reviews tester reports &nbsp;·&nbsp;
+      <strong>Limited</strong> = approve architecture plan &nbsp;·&nbsp;
+      <strong>No Human</strong> = fully autonomous
+    </div>
+  </footer>
+</div>
+
+<!-- ── Human Review Modal ──────────────────────────────────────────── -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <div class="modal__header">
+      <div class="modal__title" id="modalTitle">Human Review Required</div>
+      <div class="modal__badge" id="modalBadge">REVIEW</div>
+    </div>
+    <div class="modal__body">
+      <div class="modal__section-title">Agent Report</div>
+      <div class="modal__report" id="modalReport">Loading…</div>
+      <div class="modal__section-title">Your Feedback (optional)</div>
+      <textarea
+        class="modal__textarea"
+        id="modalTextarea"
+        placeholder="Edit the suggestions or leave empty to approve as-is…"
+      ></textarea>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn--secondary" id="modalEditBtn">✏️ Edit &amp; Send</button>
+      <button class="btn btn--success" id="modalApproveBtn">✅ Approve</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Scripts ──────────────────────────────────────────────────────── -->
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+</script>
+<script src="/static/app.js"></script>
+
+</body>
+</html>
